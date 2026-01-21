@@ -1,0 +1,125 @@
+// frontend/js/workouts.js
+
+async function loadExercises(category = null) {
+  let url = "/api/exercises";
+  if (category) {
+    url += `?category=${encodeURIComponent(category)}`;
+  }
+
+  try {
+    const res = await apiFetch(url);
+
+    if (!res.ok) {
+      throw new Error("Failed to load exercises");
+    }
+
+    const exercises = await res.json();
+    renderExerciseList(exercises);
+  } catch (err) {
+    console.error("Error loading exercises:", err);
+    showWorkoutError("Unable to load exercises.");
+  }
+}
+
+function renderExerciseList(exercises) {
+    const list = document.getElementById("exercise-list");
+    if (!list) return;
+
+    list.innerHTML = "";
+
+    exercises.forEach(ex => {
+        const li = document.createElement("li");
+        li.className = "exercise-item";
+        li.textContent = ex.name;
+
+        li.addEventListener("click", () => openWorkoutLogger(ex));
+        list.appendChild(li);
+    });
+}
+
+function openWorkoutLogger(exercise) {
+    const container = document.getElementById("workout-view");
+
+    container.innerHTML = `
+        <h2>${exercise.name}</h2>
+
+        <form id="workout-log-form">
+            <input type="number" id="sets" placeholder="Sets" required />
+            <input type="number" id="reps" placeholder="Reps" required />
+            <input type="number" id="weight" placeholder="Weight" required />
+            <input type="number" id="rpe" placeholder="RPE (1-10)" />
+
+            <textarea id="notes" placeholder="Notes"></textarea>
+
+            <button type="submit">Save Workout</button>
+            <button type="button" id="cancel-log">Cancel</button>
+        </form>
+    `;
+
+    document.getElementById("cancel-log").onclick = () => loadExercises();
+
+    document.getElementById("workout-log-form").onsubmit = async (e) => {
+        e.preventDefault();
+
+        const payload = {
+            exercise_id: exercise.id,
+            sets: Number(document.getElementById("sets").value),
+            reps: Number(document.getElementById("reps").value),
+            weight: Number(document.getElementById("weight").value),
+            rpe: Number(document.getElementById("rpe").value) || null,
+            notes: document.getElementById("notes").value || null,
+        };
+
+        const res = await apiFetch("/api/workouts/log", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+        });
+
+        if (res.ok) {
+            alert("Workout logged!");
+            loadExercises();
+        } else {
+            alert("Failed to log workout");
+        }
+    };
+}
+
+async function applyExerciseFilter() {
+  const category = document.getElementById("filter-category").value;
+  loadExercises(category || null);
+}
+
+
+function showWorkoutError(message) {
+  const list = document.getElementById("exercise-list");
+  if (list) {
+    list.innerHTML = `<li style="color:red;">${message}</li>`;
+  }
+}
+// Explicitly expose for app.js
+window.loadExercises = loadExercises;
+
+async function loadTodayWorkout() {
+    const container = document.getElementById("today-workout-content");
+    if (!container) return;
+
+    const res = await apiFetch("/api/workouts/today");
+    const data = await res.json();
+
+    if (data.rest_day) {
+        container.innerHTML = `<p class="empty-state">😴 Rest day</p>`;
+        return;
+    }
+
+    container.innerHTML = `
+        <h4>${data.split.toUpperCase()} Workout</h4>
+        <ul>
+            ${data.exercises.map(e =>
+                `<li>${e.name} – ${e.sets}×${e.reps}</li>`
+            ).join("")}
+        </ul>
+    `;
+}
+
+window.loadTodayWorkout = loadTodayWorkout;

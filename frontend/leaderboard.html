@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitFlowPro - Leaderboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <h1><i class="fas fa-trophy"></i> Leaderboard</h1>
+            </div>
+            <div class="user-menu">
+                <a href="index.html" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="leaderboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-ranking-star"></i> Global Rankings</h2>
+                    <div class="leaderboard-filters">
+                        <button class="btn-small active" onclick="filterLeaderboard('volume')">By Volume</button>
+                        <button class="btn-small" onclick="filterLeaderboard('streak')">By Streak</button>
+                        <button class="btn-small" onclick="filterLeaderboard('consistency')">By Consistency</button>
+                    </div>
+                </div>
+                
+                <div class="leaderboard-container">
+                    <!-- Top 3 Podium -->
+                    <div id="podium" class="podium">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i> Loading leaderboard...
+                        </div>
+                    </div>
+                    
+                    <!-- Full Leaderboard -->
+                    <div id="full-leaderboard" class="full-leaderboard">
+                        <!-- Rest of leaderboard will be loaded here -->
+                    </div>
+                    
+                    <!-- User's Position -->
+                    <div id="user-position" class="user-position-card">
+                        <div class="loading">Loading your position...</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="workout.html" class="nav-item">
+                <i class="fas fa-dumbbell"></i>
+                <span>Workout</span>
+            </a>
+            <a href="calendar.html" class="nav-item">
+                <i class="fas fa-calendar"></i>
+                <span>Calendar</span>
+            </a>
+            <a href="progress.html" class="nav-item">
+                <i class="fas fa-chart-bar"></i>
+                <span>Progress</span>
+            </a>
+            <a href="leaderboard.html" class="nav-item active">
+                <i class="fas fa-trophy"></i>
+                <span>Rank</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Scripts -->
+    <script src="dashboard.js"></script>
+    <script>
+        let leaderboardData = [];
+        const currentUserId = 1; // In real app, get from session
+        
+        async function loadLeaderboardPage() {
+            try {
+                const response = await fetch('/api/leaderboard');
+                leaderboardData = await response.json();
+                
+                updateLeaderboardDisplay('volume');
+            } catch (error) {
+                console.error('Leaderboard load error:', error);
+                document.getElementById('podium').innerHTML = `
+                    <div class="error">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Unable to load leaderboard.</p>
+                        <button onclick="loadLeaderboardPage()" class="btn-primary">
+                            <i class="fas fa-redo"></i> Try Again
+                        </button>
+                    </div>
+                `;
+            }
+        }
+        
+        function filterLeaderboard(filter) {
+            const buttons = document.querySelectorAll('.leaderboard-filters button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            updateLeaderboardDisplay(filter);
+        }
+        
+        function updateLeaderboardDisplay(filter = 'volume') {
+            // Sort based on filter
+            let sortedData = [...leaderboardData];
+            
+            if (filter === 'streak') {
+                sortedData.sort((a, b) => (b.current_streak || 0) - (a.current_streak || 0));
+            } else if (filter === 'consistency') {
+                sortedData.sort((a, b) => {
+                    const consistencyA = (a.workout_days || 0) / 30; // Last 30 days
+                    const consistencyB = (b.workout_days || 0) / 30;
+                    return consistencyB - consistencyA;
+                });
+            } else {
+                // Default: volume
+                sortedData.sort((a, b) => (b.total_volume || 0) - (a.total_volume || 0));
+            }
+            
+            // Update rank positions
+            sortedData.forEach((user, index) => {
+                user.display_rank = index + 1;
+            });
+            
+            // Get top 3 for podium
+            const top3 = sortedData.slice(0, 3);
+            
+            // Render podium
+            const podiumEl = document.getElementById('podium');
+            if (top3.length > 0) {
+                podiumEl.innerHTML = `
+                    <div class="podium-container">
+                        ${top3.length >= 2 ? `
+                            <div class="podium-place second-place">
+                                <div class="podium-rank">2</div>
+                                <div class="podium-user">${top3[1].username}</div>
+                                <div class="podium-value">${formatLeaderboardValue(top3[1], filter)}</div>
+                            </div>
+                        ` : ''}
+                        
+                        ${top3.length >= 1 ? `
+                            <div class="podium-place first-place">
+                                <div class="podium-rank">1</div>
+                                <div class="podium-user">${top3[0].username}</div>
+                                <div class="podium-value">${formatLeaderboardValue(top3[0], filter)}</div>
+                            </div>
+                        ` : ''}
+                        
+                        ${top3.length >= 3 ? `
+                            <div class="podium-place third-place">
+                                <div class="podium-rank">3</div>
+                                <div class="podium-user">${top3[2].username}</div>
+                                <div class="podium-value">${formatLeaderboardValue(top3[2], filter)}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+            
+            // Render full leaderboard (skip top 3 if they exist)
+            const fullLeaderboardEl = document.getElementById('full-leaderboard');
+            const restOfData = sortedData.slice(3);
+            
+            if (restOfData.length > 0) {
+                fullLeaderboardEl.innerHTML = `
+                    <div class="leaderboard-header">
+                        <span>Rank</span>
+                        <span>User</span>
+                        <span>Workouts</span>
+                        <span>${filter === 'streak' ? 'Streak' : filter === 'consistency' ? 'Consistency' : 'Volume'}</span>
+                    </div>
+                    <div class="leaderboard-list">
+                        ${restOfData.map(user => `
+                            <div class="leaderboard-item ${user.user_id === currentUserId ? 'current-user' : ''}">
+                                <span class="rank">${user.display_rank}</span>
+                                <span class="username">
+                                    ${user.user_id === currentUserId ? '<i class="fas fa-user"></i> ' : ''}
+                                    ${user.username}
+                                    ${user.user_id === currentUserId ? ' (You)' : ''}
+                                </span>
+                                <span class="workouts">${user.workout_days || 0} days</span>
+                                <span class="value">${formatLeaderboardValue(user, filter)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                fullLeaderboardEl.innerHTML = `
+                    <div class="no-data">
+                        <p>No other users on the leaderboard yet.</p>
+                    </div>
+                `;
+            }
+            
+            // Find and display current user's position
+            const currentUser = sortedData.find(user => user.user_id === currentUserId);
+            const userPositionEl = document.getElementById('user-position');
+            
+            if (currentUser) {
+                userPositionEl.innerHTML = `
+                    <div class="user-position ${currentUser.display_rank <= 3 ? 'top-three' : ''}">
+                        <div class="position-header">
+                            <h3><i class="fas fa-user"></i> Your Position</h3>
+                            <span class="position-badge">#${currentUser.display_rank}</span>
+                        </div>
+                        <div class="position-details">
+                            <div class="detail">
+                                <span class="label">Username:</span>
+                                <span class="value">${currentUser.username}</span>
+                            </div>
+                            <div class="detail">
+                                <span class="label">Workout Days:</span>
+                                <span class="value">${currentUser.workout_days || 0}</span>
+                            </div>
+                            <div class="detail">
+                                <span class="label">Total Volume:</span>
+                                <span class="value">${Math.round(currentUser.total_volume || 0).toLocaleString()} kg</span>
+                            </div>
+                            <div class="detail">
+                                <span class="label">Current Streak:</span>
+                                <span class="value">${currentUser.current_streak || 0} days</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                userPositionEl.innerHTML = `
+                    <div class="user-position">
+                        <div class="position-header">
+                            <h3><i class="fas fa-user"></i> Your Position</h3>
+                            <span class="position-badge">Not Ranked</span>
+                        </div>
+                        <p>Complete your first workout to appear on the leaderboard!</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function formatLeaderboardValue(user, filter) {
+            if (filter === 'streak') {
+                return (user.current_streak || 0) + ' days';
+            } else if (filter === 'consistency') {
+                const consistency = Math.round(((user.workout_days || 0) / 30) * 100);
+                return consistency + '%';
+            } else {
+                return Math.round(user.total_volume || 0).toLocaleString() + ' kg';
+            }
+        }
+        
+        // Load leaderboard on page load
+        document.addEventListener('DOMContentLoaded', loadLeaderboardPage);
+    </script>
+</body>
+</html>

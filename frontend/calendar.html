@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitFlowPro - Calendar</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <h1><i class="fas fa-calendar-alt"></i> Workout Calendar</h1>
+            </div>
+            <div class="user-menu">
+                <a href="index.html" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="calendar-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-history"></i> Workout History</h2>
+                    <div class="calendar-filters">
+                        <button class="btn-small active" onclick="filterCalendar('all')">All</button>
+                        <button class="btn-small" onclick="filterCalendar('month')">This Month</button>
+                        <button class="btn-small" onclick="filterCalendar('week')">This Week</button>
+                    </div>
+                </div>
+                
+                <div id="calendar-list" class="calendar-list">
+                    <!-- Calendar items will be loaded here -->
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i> Loading calendar...
+                    </div>
+                </div>
+                
+                <div class="calendar-stats">
+                    <div class="stat-summary">
+                        <h3><i class="fas fa-chart-line"></i> Monthly Summary</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-label">Total Workouts</span>
+                                <span class="stat-value" id="total-workouts">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Total Volume</span>
+                                <span class="stat-value" id="total-volume-cal">0 kg</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Best Day</span>
+                                <span class="stat-value" id="best-volume">0 kg</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Consistency</span>
+                                <span class="stat-value" id="consistency">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="workout.html" class="nav-item">
+                <i class="fas fa-dumbbell"></i>
+                <span>Workout</span>
+            </a>
+            <a href="calendar.html" class="nav-item active">
+                <i class="fas fa-calendar"></i>
+                <span>Calendar</span>
+            </a>
+            <a href="progress.html" class="nav-item">
+                <i class="fas fa-chart-bar"></i>
+                <span>Progress</span>
+            </a>
+            <a href="leaderboard.html" class="nav-item">
+                <i class="fas fa-trophy"></i>
+                <span>Rank</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Scripts -->
+    <script src="dashboard.js"></script>
+    <script>
+        // Calendar specific functions
+        let calendarData = [];
+        
+        async function loadCalendarWithStats() {
+            try {
+                const response = await fetch('/api/calendar');
+                calendarData = await response.json();
+                
+                updateCalendarDisplay();
+                updateCalendarStats();
+            } catch (error) {
+                console.error('Calendar load error:', error);
+                document.getElementById('calendar-list').innerHTML = `
+                    <div class="error">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Unable to load calendar data.</p>
+                        <button onclick="loadCalendarWithStats()" class="btn-primary">
+                            <i class="fas fa-redo"></i> Try Again
+                        </button>
+                    </div>
+                `;
+            }
+        }
+        
+        function filterCalendar(filter) {
+            const buttons = document.querySelectorAll('.calendar-filters button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            updateCalendarDisplay(filter);
+        }
+        
+        function updateCalendarDisplay(filter = 'all') {
+            const calendarEl = document.getElementById('calendar-list');
+            
+            if (calendarData.length === 0) {
+                calendarEl.innerHTML = `
+                    <div class="no-calendar">
+                        <i class="fas fa-calendar-times"></i>
+                        <p>No workout history yet.</p>
+                        <p>Complete your first workout to see it here!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let filteredData = calendarData;
+            const now = new Date();
+            
+            if (filter === 'month') {
+                filteredData = calendarData.filter(item => {
+                    const itemDate = new Date(item.date);
+                    return itemDate.getMonth() === now.getMonth() && 
+                           itemDate.getFullYear() === now.getFullYear();
+                });
+            } else if (filter === 'week') {
+                const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                filteredData = calendarData.filter(item => {
+                    const itemDate = new Date(item.date);
+                    return itemDate >= oneWeekAgo;
+                });
+            }
+            
+            calendarEl.innerHTML = filteredData.map(item => {
+                const date = new Date(item.date);
+                const today = new Date();
+                const isToday = date.toDateString() === today.toDateString();
+                
+                return `
+                    <div class="calendar-item ${isToday ? 'today' : ''}">
+                        <div class="calendar-date ${isToday ? 'today-date' : ''}">
+                            <span class="day">${date.getDate()}</span>
+                            <span class="month">${date.toLocaleDateString('en-US', { month: 'short' })}</span>
+                            <span class="weekday">${date.toLocaleDateString('en-US', { weekday: 'short' })}</span>
+                        </div>
+                        <div class="calendar-info">
+                            <h4>${item.categories ? item.categories.split(',').slice(0, 2).join(', ') : 'Workout'}</h4>
+                            <p>${item.exercise_count || 0} exercises completed</p>
+                            ${isToday ? '<span class="today-badge">TODAY</span>' : ''}
+                        </div>
+                        <div class="calendar-volume">
+                            <strong>${Math.round(item.total_volume || 0).toLocaleString()} kg</strong>
+                            <span class="volume-label">Volume</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function updateCalendarStats() {
+            const now = new Date();
+            const thisMonthData = calendarData.filter(item => {
+                const itemDate = new Date(item.date);
+                return itemDate.getMonth() === now.getMonth() && 
+                       itemDate.getFullYear() === now.getFullYear();
+            });
+            
+            const totalWorkouts = thisMonthData.length;
+            const totalVolume = thisMonthData.reduce((sum, item) => sum + (item.total_volume || 0), 0);
+            const bestVolume = thisMonthData.length > 0 ? Math.max(...thisMonthData.map(item => item.total_volume || 0)) : 0;
+            const consistency = thisMonthData.length > 0 ? Math.round((thisMonthData.length / 30) * 100) : 0;
+            
+            document.getElementById('total-workouts').textContent = totalWorkouts;
+            document.getElementById('total-volume-cal').textContent = Math.round(totalVolume).toLocaleString() + ' kg';
+            document.getElementById('best-volume').textContent = Math.round(bestVolume).toLocaleString() + ' kg';
+            document.getElementById('consistency').textContent = consistency + '%';
+        }
+        
+        // Load calendar on page load
+        document.addEventListener('DOMContentLoaded', loadCalendarWithStats);
+    </script>
+</body>
+</html>

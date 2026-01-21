@@ -1,0 +1,814 @@
+
+/* Calendar Page Styles */
+.calendar-section {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.calendar-filters {
+    display: flex;
+    gap: 10px;
+}
+
+.calendar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.calendar-item {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 15px;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    transition: all 0.3s;
+}
+
+.calendar-item:hover {
+    border-color: #667eea;
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+    transform: translateY(-2px);
+}
+
+.calendar-item.today {
+    border-color: #4CAF50;
+    background: rgba(76, 175, 80, 0.05);
+}
+
+.calendar-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    background: #667eea;
+    color: white;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.calendar-date.today-date {
+    background: #4CAF50;
+}
+
+.calendar-date .day {
+    font-size: 24px;
+    line-height: 1;
+}
+
+.calendar-date .month {
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.calendar-date .weekday {
+    font-size: 10px;
+    opacity: 0.8;
+}
+
+.calendar-info {
+    flex: 1;
+}
+
+.calendar-info h4 {
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.calendar-info p {
+    color: #666;
+    font-size: 14px;
+}
+
+.today-badge {
+    display: inline-block;
+    background: #4CAF50;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-left: 10px;
+}
+
+.calendar-volume {
+    text-align: right;
+    min-width: 100px;
+}
+
+.calendar-volume strong {
+    color: #333;
+    font-size: 18px;
+    display: block;
+}
+
+.calendar-volume .volume-label {
+    color: #666;
+    font-size: 12px;
+}
+
+.calendar-stats {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.stat-summary h3 {
+    color: #333;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px;
+}
+
+.stat-item {
+    background: #f9f9f9;
+    padding: 15px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-label {
+    color: #666;
+    font-size: 12px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+}
+
+.stat-value {
+    color: #333;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.no-calendar, .loading, .error, .no-data {
+    text-align: center;
+    padding: 40px 20px;
+    color: #666;
+}
+
+.no-calendar i, .error i {
+    font-size: 48px;
+    margin-bottom: 20px;
+    color: #667eea;
+    opacity: 0.5;
+}
+
+.error i {
+    color: #f44336;
+}
+
+/* Leaderboard Page Styles */
+.leaderboard-section {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.leaderboard-filters {
+    display: flex;
+    gap: 10px;
+}
+
+.podium {
+    margin: 30px 0;
+}
+
+.podium-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 20px;
+    height: 200px;
+}
+
+.podium-place {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 20px;
+    border-radius: 10px 10px 0 0;
+    min-width: 120px;
+    color: white;
+}
+
+.podium-place.first-place {
+    height: 180px;
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    box-shadow: 0 10px 20px rgba(255, 165, 0, 0.3);
+}
+
+.podium-place.second-place {
+    height: 150px;
+    background: linear-gradient(135deg, #C0C0C0 0%, #A0A0A0 100%);
+    box-shadow: 0 10px 20px rgba(160, 160, 160, 0.3);
+}
+
+.podium-place.third-place {
+    height: 120px;
+    background: linear-gradient(135deg, #CD7F32 0%, #A0522D 100%);
+    box-shadow: 0 10px 20px rgba(205, 127, 50, 0.3);
+}
+
+.podium-rank {
+    font-size: 48px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.podium-user {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.podium-value {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.full-leaderboard {
+    margin-top: 40px;
+}
+
+.leaderboard-header {
+    display: grid;
+    grid-template-columns: 60px 2fr 1fr 1fr;
+    gap: 15px;
+    padding: 15px;
+    background: #f9f9f9;
+    border-radius: 10px;
+    font-weight: bold;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.leaderboard-item {
+    display: grid;
+    grid-template-columns: 60px 2fr 1fr 1fr;
+    gap: 15px;
+    padding: 15px;
+    border-bottom: 1px solid #e0e0e0;
+    align-items: center;
+}
+
+.leaderboard-item:last-child {
+    border-bottom: none;
+}
+
+.leaderboard-item:hover {
+    background: #f9f9f9;
+    border-radius: 10px;
+}
+
+.leaderboard-item.current-user {
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 10px;
+    border-left: 4px solid #667eea;
+}
+
+.leaderboard-item .rank {
+    font-weight: bold;
+    font-size: 18px;
+    color: #333;
+}
+
+.leaderboard-item .username {
+    color: #333;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.leaderboard-item .username i {
+    color: #667eea;
+}
+
+.leaderboard-item .workouts,
+.leaderboard-item .value {
+    color: #666;
+}
+
+.user-position-card {
+    margin-top: 40px;
+    padding: 25px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    color: white;
+}
+
+.user-position {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+}
+
+.user-position.top-three {
+    background: rgba(255, 255, 255, 0.15);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.position-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.position-header h3 {
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+}
+
+.position-badge {
+    background: white;
+    color: #667eea;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.position-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+}
+
+.detail {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 10px 15px;
+    border-radius: 8px;
+}
+
+.detail .label {
+    display: block;
+    font-size: 12px;
+    opacity: 0.8;
+    margin-bottom: 5px;
+}
+
+.detail .value {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.back-btn {
+    color: white;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    transition: background 0.3s;
+}
+
+.back-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Loading animations */
+.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    color: #666;
+}
+
+.fa-spinner {
+    margin-bottom: 15px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .podium-container {
+        flex-direction: column;
+        align-items: center;
+        height: auto;
+    }
+    
+    .podium-place {
+        width: 80%;
+        height: auto !important;
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+    }
+    
+    .leaderboard-header,
+    .leaderboard-item {
+        grid-template-columns: 50px 1fr 1fr;
+    }
+    
+    .leaderboard-header span:nth-child(4),
+    .leaderboard-item .value {
+        display: none;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .calendar-item {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+    
+    .calendar-volume {
+        text-align: center;
+    }
+
+/* Textbox Styles - Matching Button & Theme Colors */
+.textbox-container {
+    margin-bottom: 20px;
+}
+
+.textbox-label {
+    display: block;
+    color: #333;
+    font-weight: 500;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.textbox-wrapper {
+    position: relative;
+}
+
+.textbox {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 14px;
+    font-family: inherit;
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    color: #333;
+    transition: all 0.3s ease;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.textbox:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    transform: translateY(-1px);
+}
+
+.textbox:hover:not(:focus):not(:disabled) {
+    border-color: #a5b4fc;
+}
+
+.textbox::placeholder {
+    color: #999;
+}
+
+/* Textbox with icon */
+.textbox-with-icon {
+    padding-left: 45px;
+}
+
+.textbox-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #667eea;
+    font-size: 16px;
+}
+
+/* Textbox states */
+.textbox.error {
+    border-color: #f44336;
+    background: rgba(244, 67, 54, 0.05);
+}
+
+.textbox.success {
+    border-color: #4CAF50;
+    background: rgba(76, 175, 80, 0.05);
+}
+
+.textbox.warning {
+    border-color: #ff9800;
+    background: rgba(255, 152, 0, 0.05);
+}
+
+.textbox:disabled {
+    background: #f9f9f9;
+    border-color: #e0e0e0;
+    color: #999;
+    cursor: not-allowed;
+}
+
+/* Textbox sizes */
+.textbox-sm {
+    padding: 10px 12px;
+    font-size: 13px;
+    border-radius: 8px;
+}
+
+.textbox-lg {
+    padding: 18px 20px;
+    font-size: 16px;
+    border-radius: 12px;
+}
+
+/* Textbox variants */
+.textbox-outline {
+    background: transparent;
+    border: 2px solid #e0e0e0;
+}
+
+.textbox-filled {
+    background: #f9f9f9;
+    border: 2px solid transparent;
+}
+
+.textbox-filled:focus {
+    background: white;
+    border-color: #667eea;
+}
+
+.textbox-gradient-border {
+    border: 2px solid transparent;
+    background: linear-gradient(white, white) padding-box,
+                linear-gradient(135deg, #667eea 0%, #764ba2 100%) border-box;
+}
+
+.textbox-gradient-border:focus {
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1),
+                0 5px 15px rgba(102, 126, 234, 0.1);
+}
+
+/* Textarea specific styles */
+.textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+/* Textbox with button */
+.textbox-with-button {
+    display: flex;
+    gap: 10px;
+}
+
+.textbox-with-button .textbox {
+    flex: 1;
+}
+
+.textbox-button {
+    padding: 14px 24px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.textbox-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(102, 126, 234, 0.2);
+}
+
+.textbox-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Textbox group */
+.textbox-group {
+    display: flex;
+    gap: 0;
+}
+
+.textbox-group .textbox {
+    border-radius: 0;
+}
+
+.textbox-group .textbox:first-child {
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+}
+
+.textbox-group .textbox:last-child {
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+.textbox-group .textbox:not(:first-child) {
+    border-left: none;
+}
+
+.textbox-group .textbox:focus {
+    position: relative;
+    z-index: 1;
+}
+
+/* Validation messages */
+.textbox-error-message,
+.textbox-success-message,
+.textbox-help-text {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.textbox-error-message {
+    color: #f44336;
+    background: rgba(244, 67, 54, 0.1);
+}
+
+.textbox-success-message {
+    color: #4CAF50;
+    background: rgba(76, 175, 80, 0.1);
+}
+
+.textbox-help-text {
+    color: #666;
+    background: rgba(102, 102, 102, 0.05);
+}
+
+/* Floating label */
+.floating-label {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.floating-label .textbox {
+    padding-top: 20px;
+    padding-bottom: 8px;
+}
+
+.floating-label label {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    color: #666;
+    font-size: 14px;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    background: white;
+    padding: 0 4px;
+}
+
+.floating-label .textbox:focus + label,
+.floating-label .textbox:not(:placeholder-shown) + label {
+    top: -8px;
+    font-size: 12px;
+    color: #667eea;
+    font-weight: 500;
+}
+
+.floating-label .textbox:focus + label {
+    color: #667eea;
+}
+
+/* Search textbox */
+.textbox-search {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667eea' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'%3E%3C/line%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 16px center;
+    background-size: 16px;
+    padding-left: 40px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .textbox-with-button {
+        flex-direction: column;
+    }
+    
+    .textbox-button {
+        width: 100%;
+    }
+    
+    .textbox-group {
+        flex-direction: column;
+    }
+    
+    .textbox-group .textbox {
+        border-radius: 10px !important;
+        border: 2px solid #e0e0e0;
+    }
+    
+    .textbox-group .textbox:not(:first-child) {
+        border-left: 2px solid #e0e0e0;
+        margin-top: -2px;
+    }
+
+/* Workout Log Form Layout */
+.workout-log-form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(90px, 1fr));
+    gap: 12px;
+    max-width: 420px;
+    margin-top: 15px;
+}
+
+.workout-log-form .textbox {
+    text-align: center;
+}
+
+.workout-log-actions {
+    grid-column: span 3;
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.workout-log-actions .btn {
+    flex: 1;
+}
+/* Workout set logging form */
+.set-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.set-form .textbox {
+  width: 100%;
+}
+
+/* ==============================
+   Exercise Enhancements
+============================== */
+
+.exercise-meta {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0;
+  flex-wrap: wrap;
+}
+
+.pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.pill-env {
+  background: rgba(102, 126, 234, 0.15);
+  color: #667eea;
+}
+
+.pill-eq {
+  background: rgba(76, 175, 80, 0.15);
+  color: #4CAF50;
+}
+
+.exercise-instructions summary {
+  cursor: pointer;
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+.exercise-instructions p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #555;
+}
+
+
+}

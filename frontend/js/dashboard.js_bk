@@ -1,0 +1,95 @@
+// frontend/js/dashboard.js
+// SOURCE OF TRUTH: dashboard UI only
+
+let workoutLoggedToday = false;
+console.log("✅ DASHBOARD.JS VERSION 2026-01-18-18:45 LOADED");
+document.addEventListener('DOMContentLoaded', async () => {
+    console.log("✅ DASHBOARD.JS FROM /frontend/js/dashboard.js LOADED");
+    await loadDashboard();
+});
+
+/* =========================
+   DASHBOARD LOAD
+========================= */
+
+async function loadDashboard() {
+    try {
+        const res = await apiFetch('/api/workouts/today');
+        const data = await res.json();
+
+        const container = document.getElementById('today-workout-content');
+        if (!container) return;
+
+        // CASE: workout already logged today (rest day)
+        if (data.rest_day) {
+            workoutLoggedToday = true;
+
+            container.innerHTML = `
+                <div class="rest-day">
+                    <h3>Workout Completed Today</h3>
+                    <p>${data.message || 'Workout already logged.'}</p>
+
+                    <button id="delete-today-workout-btn" class="btn-secondary">
+                        🗑 Delete Today’s Workout
+                    </button>
+                </div>
+            `;
+
+            bindDeleteButton();
+            return;
+        }
+
+        // CASE: planned workout, not yet logged
+        workoutLoggedToday = false;
+
+        container.innerHTML = `
+            <h4>${data.split.toUpperCase()} Workout</h4>
+            <ul>
+                ${data.exercises.map(e =>
+                    `<li>${e.name} – ${e.sets}×${e.reps}</li>`
+                ).join("")}
+            </ul>
+            <p class="hint">
+                Start logging exercises to save today’s workout.
+            </p>
+        `;
+
+    } catch (err) {
+        console.error("Dashboard load error:", err);
+    }
+}
+
+/* =========================
+   DELETE TODAY'S WORKOUT
+========================= */
+
+function bindDeleteButton() {
+    const btn = document.getElementById('delete-today-workout-btn');
+    if (!btn) return;
+
+    btn.addEventListener('click', async () => {
+        const confirmDelete = window.confirm(
+            "This will permanently delete today’s logged workout. Continue?"
+        );
+
+        if (!confirmDelete) return;
+
+        try {
+            const res = await apiFetch('/api/workouts/cancel', {
+                method: 'POST'
+            });
+
+            if (!res.ok) {
+                throw new Error('Delete failed');
+            }
+
+            alert("Today’s workout deleted.");
+            workoutLoggedToday = false;
+            loadDashboard();
+
+        } catch (err) {
+            console.error(err);
+            alert("Failed to delete workout.");
+        }
+    });
+}

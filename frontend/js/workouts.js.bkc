@@ -1,0 +1,292 @@
+// frontend/js/workouts.js
+// PURPOSE:
+// - Show today's workout
+// - Display beautiful exercise cards (GIF-based)
+// - Log individual exercises
+
+console.log("🏋️ workouts.js loaded");
+
+/* =========================
+   MAIN LOAD
+========================= */
+
+<select id="envToggle">
+  <option value="both">Home + Gym</option>
+  <option value="home">Home</option>
+  <option value="gym">Gym</option>
+</select>
+
+
+async function loadWorkoutPage() {
+  try {
+    const res = await apiFetch("/api/workouts/today/plan");
+    if (!res.ok) throw new Error("Failed to load workout plan");
+
+    const data = await res.json();
+
+    // 🔑 STATE-DRIVEN RENDERING (updated to match your API response)
+    if (data.type === "rest") {
+      showWorkoutError(data.reason || "😴 Today is a recovery day");
+      return;
+    }
+
+    // Check for completed state (you may need to add this to your API response)
+    if (data.state === "completed") {
+      showWorkoutError("🎉 Workout completed! Great job.");
+      return;
+    }
+
+    // training state
+    renderWorkoutSummary({
+      categories: data.focus || (data.split ? [data.split.toUpperCase()] : []),
+    });
+
+    renderExercises(data.exercises || []);
+    
+  } catch (err) {
+    console.error("Workout load error:", err);
+    showWorkoutError("Unable to load workout.");
+  }
+}
+
+/* =========================
+   RENDERERS
+========================= */
+
+function renderWorkoutSummary(data) {
+  const title = document.getElementById("workout-title");
+  const meta = document.getElementById("workout-meta");
+
+  if (title) title.textContent = "Today's Workout";
+
+  if (meta) {
+    meta.textContent =
+      (data.categories || []).join(" • ") ||
+      "Planned Training";
+  }
+}
+
+
+function renderExercises(exercises) {
+  const container = document.getElementById("exercise-list");
+  container.innerHTML = "";
+
+  if (!exercises.length) {
+    container.innerHTML = `
+      <p class="empty-state">
+        No exercises assigned yet.
+        <br />
+        Check back shortly or refresh.
+      </p>
+    `;
+    return;
+  }
+
+  exercises.forEach(ex => {
+    container.innerHTML += `
+      <div class="card exercise-card" data-exercise-id="${ex.id}">
+        <div class="exercise-media">
+          <img
+            src="${ex.gif_url || "/assets/placeholders/exercise.png"}"
+            alt="${ex.name}"
+            loading="lazy"
+            onerror="this.src='/assets/placeholders/exercise.png'"
+          />
+        </div>
+
+        <div class="exercise-info">
+          <h4>${ex.name}</h4>
+
+          <p class="subtle-text">
+            ${ex.sets} × ${ex.reps} reps
+          </p>
+
+          <div class="exercise-meta">
+            <span class="pill pill-env">${ex.environment.toUpperCase()}</span>
+            ${ex.equipment ? `<span class="pill pill-eq">${ex.equipment}</span>` : ""}
+          </div>
+
+          <details class="exercise-instructions">
+            <summary>How to do it</summary>
+            <p>${ex.instructions || "No instructions available."}</p>
+          </details>
+        </div>
+
+        <div class="exercise-actions">
+          <button class="btn btn-primary" onclick="logSet(${ex.id})">
+            Log Set
+          </button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+/* =========================
+   HELPERS
+========================= */
+
+async function editWorkout(exerciseId) {
+  const sets = prompt("Sets?");
+  const reps = prompt("Reps?");
+  const weight = prompt("Weight?");
+  const rpe = prompt("RPE (1–10)?");
+
+  if (!sets || !reps) return;
+
+  const res = await apiFetch(`/api/workouts/${exerciseId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      sets: Number(sets),
+      reps: Number(reps),
+      weight: Number(weight || 0),
+      rpe: rpe ? Number(rpe) : null,
+    }),
+  });
+
+  if (!res.ok) {
+    alert("Failed to update workout");
+    return;
+  }
+
+  alert("Workout updated");
+}
+
+
+function formatExerciseDetails(ex) {
+  if (ex.default_reps) {
+    return `${ex.default_sets || 3} × ${ex.default_reps} reps`;
+  }
+  if (ex.default_duration) {
+    return `${ex.default_sets || 3} × ${ex.default_duration}s`;
+  }
+  return "Custom sets";
+}
+
+function logSet(exerciseId) {
+  const card = document.querySelector(`[data-exercise-id="${exerciseId}"]`);
+  if (!card) return;
+
+  // prevent duplicate forms
+  if (card.querySelector(".set-form")) return;
+
+  card.insertAdjacentHTML(
+    "beforeend",
+    `
+      <form class="set-form">
+        <div class="textbox-container">
+          <input
+            type="number"
+            class="textbox textbox-sm"
+            placeholder="Sets"
+            title="Number of sets performed"
+            required
+            value="3"
+          />
+        </div>
+
+        <div class="textbox-container">
+          <input
+            type="number"
+            class="textbox textbox-sm"
+            placeholder="Reps"
+            title="Repetitions per set"
+            required
+            value="10"
+          />
+        </div>
+
+        <div class="textbox-container">
+          <input
+            type="number"
+            class="textbox textbox-sm"
+            placeholder="Weight"
+            title="Weight used (kg)"
+            value="20"
+          />
+        </div>
+
+        <div class="textbox-container">
+          <input
+            type="number"
+            class="textbox textbox-sm"
+            placeholder="RPE"
+            title="Rate of Perceived Exertion (1 = easy, 10 = max effort)"
+            min="1"
+            max="10"
+          />
+        </div>
+
+        <div class="exercise-actions">
+          <button type="submit" class="btn btn-primary">
+            Save
+          </button>
+          <button type="button" class="btn btn-secondary cancel-set">
+            Cancel
+          </button>
+        </div>
+      </form>
+    `
+  );
+
+  const form = card.querySelector(".set-form");
+  form.querySelector(".cancel-set").onclick = () => form.remove();
+
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const inputs = form.querySelectorAll("input");
+
+    const sets = Number(inputs[0].value);
+    const reps = Number(inputs[1].value);
+    const weight = Number(inputs[2].value || 0);
+    const rpeVal = inputs[3].value ? Number(inputs[3].value) : null;
+
+    if (!sets || !reps) {
+      alert("Please enter sets and reps");
+      return;
+    }
+
+    const payload = {
+      exercise_id: exerciseId,
+      sets,
+      reps,
+      weight,
+      rpe: rpeVal,
+    };
+
+    const res = await apiFetch("/api/workouts/log", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+if (!res.ok) {
+  const text = await res.text();
+  console.error("Log failed:", text);
+  alert("Failed to log set. Check console.");
+  return;
+}
+
+const data = await res.json();
+console.log("Logged:", data);
+
+await loadWorkoutPage();
+
+  };
+}
+
+function showWorkoutError(message) {
+  const container = document.getElementById("exercise-list");
+  if (container) {
+    container.innerHTML = `
+      <p class="empty-state">${message}</p>
+    `;
+  }
+}
+
+/* =========================
+   EXPORTS
+========================= */
+
+window.loadWorkoutPage = loadWorkoutPage;
